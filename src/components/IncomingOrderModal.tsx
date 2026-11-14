@@ -98,7 +98,7 @@ const IncomingOrderModal: React.FC<Props> = ({ orderRequest, onClose, onAccepted
                 <View style={[styles.dot, { backgroundColor: colors.primary }]} />
                 <View style={{ flex: 1 }}>
                   <Text style={type.overline}>Pickup</Text>
-                  <Text style={type.subheading} numberOfLines={1}>{order.restaurantName || 'Restaurant'}</Text>
+                  <Text style={type.subheading} numberOfLines={1}>{order.storeName || order.restaurantName || 'Store'}</Text>
                   <Text style={type.caption} numberOfLines={2}>{order.pickupAddress || 'Address shared after you accept'}</Text>
                 </View>
               </View>

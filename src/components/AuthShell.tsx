@@ -16,12 +16,12 @@ export const AuthShell: React.FC<{ title: string; subtitle: string; children: Re
         <View style={styles.inner}>
           <View style={styles.brand}>
             <View style={styles.logoCircle}>
-              <Image source={require('../../assets/icon.png')} style={styles.logo} resizeMode="cover" accessibilityLabel="Dabba Nation" />
+              <Image source={require('../../assets/icon.png')} style={styles.logo} resizeMode="cover" accessibilityLabel="NearCart Rider" />
             </View>
             <Text style={styles.brandTitle}>
-              Dabba <Text style={{ color: colors.primary }}>Nation</Text>
+              Near<Text style={{ color: colors.primary }}>Cart</Text> <Text style={{ color: colors.darkGreen }}>Rider</Text>
             </Text>
-            <Text style={type.overline}>Rider partner</Text>
+            <Text style={type.overline}>SnapDoor Partner</Text>
           </View>
           <View style={styles.card}>
             <Text style={type.title} accessibilityRole="header">{title}</Text>

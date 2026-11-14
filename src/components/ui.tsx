@@ -1,5 +1,5 @@
 /**
- * Dabba Nation UI kit (Rider app) — mirrors user-app/src/components/common with the same tokens.
+ * NearCart Rider UI kit (SnapDoor Ecosystem) — design tokens & components.
  */
 import React, { useEffect, useRef, useState } from 'react';
 import {
@@ -180,7 +180,7 @@ export const Badge: React.FC<{ text: string; tone?: Tone; icon?: IconName; style
   );
 };
 
-export const KitchenBadge: React.FC<{ status?: string; style?: StyleProp<ViewStyle> }> = ({ status, style }) => {
+export const StoreBadge: React.FC<{ status?: string; style?: StyleProp<ViewStyle> }> = ({ status, style }) => {
   const c = status ? kitchenStatus[status] : undefined;
   if (!c) return null;
   return (
@@ -189,6 +189,8 @@ export const KitchenBadge: React.FC<{ status?: string; style?: StyleProp<ViewSty
     </View>
   );
 };
+
+export const KitchenBadge = StoreBadge;
 
 /** Top app bar used across rider screens */
 export const ScreenHeader: React.FC<{ title: string; subtitle?: string; onBack?: () => void; right?: React.ReactNode }> = ({ title, subtitle, onBack, right }) => {
