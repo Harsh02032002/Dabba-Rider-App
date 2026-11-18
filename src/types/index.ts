@@ -7,37 +7,59 @@ export interface DeliveryPartner {
   _id: string;
   name: string;
   phone: string;
-  email: string;
+  email?: string;
   isApproved: boolean;
+  is_approved?: boolean;
   isOnline: boolean;
+  is_online?: boolean;
   kycStatus?: 'pending' | 'submitted' | 'verified' | 'rejected';
+  kyc_status?: 'pending' | 'submitted' | 'verified' | 'rejected';
   kycRejectReason?: string;
+  kyc_reject_reason?: string;
   kycDocuments?: {
     aadhaar?: { number?: string; url?: string; status?: string };
     pan?: { number?: string; url?: string; status?: string };
     drivingLicense?: { number?: string; url?: string; status?: string };
     vehicleRC?: { number?: string; url?: string; status?: string };
   };
-  currentLocation: GeoPoint;
-  vehicleType: 'bike' | 'scooter' | 'car';
-  earnings: number;
-  rating: number;
+  kyc_documents?: any;
+  currentLocation?: GeoPoint;
+  vehicleType?: 'bike' | 'scooter' | 'car' | string;
+  vehicle_type?: 'bike' | 'scooter' | 'car' | string;
+  vehicleNumber?: string;
+  vehicle_number?: string;
+  licenseNumber?: string;
+  license_number?: string;
+  city?: string;
+  zone?: string;
+  earnings?: number;
+  rating?: number;
   walletBalance: number;
-  createdAt: string;
+  wallet_balance?: number;
+  wallet?: number;
+  createdAt?: string;
 }
 
-/** Kitchen / overall order status (backend Order.status) */
+/** Store / overall order status (backend Order.status) */
 export type OrderStatus =
   | 'pending' | 'confirmed' | 'preparing' | 'ready' | 'out_for_delivery' | 'delivered' | 'cancelled';
 
 /** Rider leg (backend Order.deliveryStatus) */
-export type DeliveryStatus = 'assigned' | 'arrived_at_restaurant' | 'picked_up' | 'delivered';
+export type DeliveryStatus =
+  | 'assigned'
+  | 'arrived_at_store'
+  | 'arrived_at_restaurant'
+  | 'picked_up'
+  | 'delivered';
 
 export interface Order {
   _id: string;
-  userId: string;
-  restaurantId: string;
+  userId?: string;
+  restaurantId?: string;
   restaurantName?: string;
+  storeId?: string;
+  storeName?: string;
+  merchantName?: string;
   customerName?: string;
   deliveryPartnerId?: string;
   pickupLocation?: GeoPoint;
@@ -56,7 +78,7 @@ export interface Order {
   deliveryStatus?: DeliveryStatus | null;
   orderNumber?: string;
   paymentMethod?: string;
-  totalAmount: number;
+  totalAmount?: number;
   total?: number;
   deliveryFee?: number;
   riderPayout?: number;
@@ -65,8 +87,15 @@ export interface Order {
   distance?: number;
   deliveryOTP?: string;
   createdAt: string;
-  updatedAt: string;
+  updatedAt?: string;
   restaurantAddress?: {
+    location?: GeoPoint;
+    street?: string;
+    city?: string;
+    state?: string;
+    pincode?: string;
+  };
+  storeAddress?: {
     location?: GeoPoint;
     street?: string;
     city?: string;
@@ -97,7 +126,8 @@ export interface EarningsSummary {
 
 export interface AuthResponse {
   token: string;
-  partner: DeliveryPartner;
+  partner?: DeliveryPartner;
+  rider?: DeliveryPartner;
 }
 
 export interface IncomingOrderRequest {

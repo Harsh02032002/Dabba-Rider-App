@@ -5,6 +5,18 @@ import { connectSocket, disconnectSocket } from '../hooks/socket';
 import { registerForPushNotifications } from '../utils/pushNotifications';
 import { setOnUnauthorized, getPartnerProfile } from '../api/api';
 
+const normalizeRiderData = (rider: any): DeliveryPartner => {
+  if (!rider) return rider;
+  return {
+    ...rider,
+    isOnline: rider.is_online ?? rider.isOnline ?? false,
+    isApproved: rider.is_approved ?? rider.isApproved ?? false,
+    kycStatus: rider.kyc_status ?? rider.kycStatus ?? 'pending',
+    kycRejectReason: rider.kyc_reject_reason ?? rider.kycRejectReason ?? null,
+    walletBalance: rider.wallet_balance ?? rider.wallet ?? rider.walletBalance ?? 0,
+  };
+};
+
 interface AuthContextType {
   partner: DeliveryPartner | null;
   token: string | null;
@@ -33,25 +45,47 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   useEffect(() => {
     (async () => {
       try {
-        const t = await AsyncStorage.getItem('dabba_token');
-        const p = await AsyncStorage.getItem('dabba_partner');
+        let t = await AsyncStorage.getItem('nearcart_rider_token');
+        let p = await AsyncStorage.getItem('nearcart_rider_profile');
+
+        // Backward compatibility migration from old dabba keys
+        if (!t || !p) {
+          const oldT = await AsyncStorage.getItem('dabba_token');
+          const oldP = await AsyncStorage.getItem('dabba_partner');
+          if (oldT && oldP) {
+            t = oldT;
+            p = oldP;
+            await AsyncStorage.setItem('nearcart_rider_token', oldT);
+            await AsyncStorage.setItem('nearcart_rider_profile', oldP);
+            await AsyncStorage.multiRemove(['dabba_token', 'dabba_partner']);
+          }
+        }
+
         if (t && p) {
           const parsed = JSON.parse(p);
           if (parsed?._id) {
+            const normalized = normalizeRiderData(parsed);
             setToken(t);
-            setPartner(parsed);
+            setPartner(normalized);
             connectSocket(t);
             registerForPushNotifications();
 
             // Verify token in background
             getPartnerProfile().then((res) => {
-              if (res.data?.partner) {
-                setPartner(res.data.partner);
-                AsyncStorage.setItem('dabba_partner', JSON.stringify(res.data.partner));
+              const freshRider = res.data?.rider || res.data?.partner;
+              if (freshRider) {
+                const normFresh = normalizeRiderData(freshRider);
+                setPartner(normFresh);
+                AsyncStorage.setItem('nearcart_rider_profile', JSON.stringify(normFresh));
               }
             }).catch(async (profileErr) => {
               if (profileErr.response?.status === 401) {
-                await AsyncStorage.multiRemove(['dabba_token', 'dabba_partner']);
+                await AsyncStorage.multiRemove([
+                  'nearcart_rider_token',
+                  'nearcart_rider_profile',
+                  'dabba_token',
+                  'dabba_partner',
+                ]);
                 disconnectSocket();
                 setToken(null);
                 setPartner(null);
@@ -68,16 +102,23 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   }, []);
 
   const login = useCallback(async (newToken: string, newPartner: DeliveryPartner) => {
-    await AsyncStorage.setItem('dabba_token', newToken);
-    await AsyncStorage.setItem('dabba_partner', JSON.stringify(newPartner));
+    const normalized = normalizeRiderData(newPartner);
+    await AsyncStorage.setItem('nearcart_rider_token', newToken);
+    await AsyncStorage.setItem('nearcart_rider_profile', JSON.stringify(normalized));
+    await AsyncStorage.multiRemove(['dabba_token', 'dabba_partner']);
     setToken(newToken);
-    setPartner(newPartner);
+    setPartner(normalized);
     connectSocket(newToken);
     registerForPushNotifications();
   }, []);
 
   const logout = useCallback(async () => {
-    await AsyncStorage.multiRemove(['dabba_token', 'dabba_partner']);
+    await AsyncStorage.multiRemove([
+      'nearcart_rider_token',
+      'nearcart_rider_profile',
+      'dabba_token',
+      'dabba_partner',
+    ]);
     disconnectSocket();
     setToken(null);
     setPartner(null);
@@ -86,8 +127,8 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const updatePartner = useCallback(async (updates: Partial<DeliveryPartner>) => {
     setPartner((prev) => {
       if (!prev) return prev;
-      const updated = { ...prev, ...updates };
-      AsyncStorage.setItem('dabba_partner', JSON.stringify(updated));
+      const updated = normalizeRiderData({ ...prev, ...updates });
+      AsyncStorage.setItem('nearcart_rider_profile', JSON.stringify(updated));
       return updated;
     });
   }, []);

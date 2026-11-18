@@ -20,7 +20,7 @@ export const AppHeader = ({ title, showBack }: AppHeaderProps) => {
             style={styles.backButton} 
             onPress={() => navigation.goBack()}
           >
-            <Ionicons name="arrow-back" size={24} color="#1e293b" />
+            <Ionicons name="arrow-back" size={24} color="#14231C" />
           </TouchableOpacity>
         )}
         
@@ -32,12 +32,12 @@ export const AppHeader = ({ title, showBack }: AppHeaderProps) => {
           />
           <View style={styles.textContainer}>
             <Text style={styles.brandTitle}>
-              Dabba <Text style={{ color: theme.primary }}>Nation</Text>
+              Near<Text style={{ color: theme.primary }}>Cart</Text> <Text style={{ color: theme.darkGreen }}>Rider</Text>
             </Text>
             {title ? (
                <Text style={styles.pageTitle}>{title}</Text>
             ) : (
-               <Text style={styles.brandSub}>Rider Partner</Text>
+               <Text style={styles.brandSub}>SnapDoor Partner</Text>
             )}
           </View>
         </View>
@@ -63,7 +63,7 @@ const styles = StyleSheet.create({
     paddingBottom: 15,
     paddingHorizontal: 20,
     borderBottomWidth: 1,
-    borderBottomColor: '#f1f5f9',
+    borderBottomColor: theme.border,
     elevation: 4,
     shadowColor: '#000',
     shadowOffset: { width: 0, height: 2 },
@@ -89,7 +89,7 @@ const styles = StyleSheet.create({
     height: 45,
     borderRadius: 22.5,
     borderWidth: 1,
-    borderColor: '#f1f5f9',
+    borderColor: theme.border,
   },
   textContainer: {
     marginLeft: 12,
@@ -97,12 +97,12 @@ const styles = StyleSheet.create({
   brandTitle: {
     fontSize: 18,
     fontWeight: '900',
-    color: '#1e293b',
+    color: '#14231C',
     letterSpacing: -0.5,
   },
   brandSub: {
     fontSize: 10,
-    color: '#64748b',
+    color: theme.mutedForeground,
     fontWeight: '700',
     textTransform: 'uppercase',
     letterSpacing: 1,
@@ -131,10 +131,10 @@ const styles = StyleSheet.create({
     width: 36,
     height: 36,
     borderRadius: 18,
-    backgroundColor: '#fff5f0',
+    backgroundColor: theme.secondary,
     justifyContent: 'center',
     alignItems: 'center',
     borderWidth: 1,
-    borderColor: '#fee2e2',
+    borderColor: theme.secondary,
   },
 });

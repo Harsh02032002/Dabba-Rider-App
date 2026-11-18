@@ -1,6 +1,7 @@
 {
-  "name": "dabba-rider-app",
+  "name": "nearcart-rider-app",
   "version": "1.0.0",
+  "description": "NearCart Partner App for store pickups and customer deliveries",
   "main": "node_modules/expo/AppEntry.js",
   "scripts": {
     "start": "expo start",
@@ -44,5 +45,11 @@
     "babel-plugin-module-resolver": "^5.0.3",
     "typescript": "~6.0.3"
   },
-  "private": true
+  "private": true,
+  "overrides": {
+    "@react-native/metro-config": "0.86.3",
+    "@react-native/metro-babel-transformer": "0.86.3",
+    "@react-native/babel-preset": "0.86.3",
+    "@react-native/babel-plugin-codegen": "0.86.3"
+  }
 }
