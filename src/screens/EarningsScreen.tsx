@@ -41,7 +41,7 @@ const EarningsScreen = ({ navigation }: any) => {
               total: data.summary?.total ?? data.earnings ?? 0,
               ordersToday: data.summary?.ordersToday ?? data.todayDeliveries ?? data.summary?.deliveries ?? 0,
               ordersTotal: data.summary?.ordersTotal ?? data.totalDeliveries ?? data.summary?.deliveries ?? 0,
-              walletBalance: data.summary?.walletBalance ?? data.wallet ?? 0,
+              walletBalance: data.summary?.walletBalance ?? data.wallet ?? data.wallet_balance ?? 0,
             });
           }
           if (data?.weeklyData) setWeeklyData(data.weeklyData);
@@ -107,7 +107,6 @@ const EarningsScreen = ({ navigation }: any) => {
   };
 
   const displayOrders = getDisplayOrders();
-  const displayEarnings = tab === 'week' ? summary.week : tab === 'month' ? summary.total : summary.total;
 
   const formatTime = (dateStr: string) => {
     const d = new Date(dateStr);
@@ -138,7 +137,7 @@ const EarningsScreen = ({ navigation }: any) => {
         <View style={styles.headerRight}>
           <Text style={styles.tabPeriod}>This Week ▾</Text>
           <TouchableOpacity style={styles.calendarBtn}>
-            <Ionicons name="calendar-outline" size={20} color={theme.primary} />
+            <Ionicons name="calendar-outline" size={20} color={theme.darkGreen} />
           </TouchableOpacity>
         </View>
       </View>
@@ -149,7 +148,7 @@ const EarningsScreen = ({ navigation }: any) => {
           <Text style={styles.heroLabel}>Weekly Earnings</Text>
           <Text style={styles.heroAmount}>₹{summary.week || 0}</Text>
           <View style={styles.heroGrowth}>
-            <Ionicons name="trending-up" size={14} color="#22C55E" />
+            <Ionicons name="trending-up" size={14} color="#A7F3D0" />
             <Text style={styles.heroGrowthText}>
               +₹{Math.round((summary.week || 0) * 0.125)} vs last week
             </Text>
@@ -168,7 +167,7 @@ const EarningsScreen = ({ navigation }: any) => {
                       styles.barFill,
                       {
                         height: `${Math.max((val / maxWeekly) * 100, 4)}%`,
-                        backgroundColor: idx === ((new Date().getDay() + 6) % 7) ? theme.primary : '#FFD4B2',
+                        backgroundColor: idx === ((new Date().getDay() + 6) % 7) ? theme.primary : '#A3E3B5',
                       },
                     ]}
                   />
@@ -200,7 +199,7 @@ const EarningsScreen = ({ navigation }: any) => {
 
           {displayOrders.length === 0 ? (
             <View style={styles.emptyCard}>
-              <Ionicons name="document-text-outline" size={42} color="#D1D5DB" />
+              <Ionicons name="document-text-outline" size={42} color={theme.mutedForeground} />
               <Text style={styles.emptyText}>No orders in this period</Text>
             </View>
           ) : (
@@ -212,7 +211,7 @@ const EarningsScreen = ({ navigation }: any) => {
                 activeOpacity={0.7}
               >
                 <View style={styles.orderCheck}>
-                  <Ionicons name="checkmark-circle" size={26} color="#22C55E" />
+                  <Ionicons name="checkmark-circle" size={26} color={theme.primary} />
                 </View>
                 <View style={styles.orderInfo}>
                   <Text style={styles.orderNum}>
@@ -274,7 +273,7 @@ const EarningsScreen = ({ navigation }: any) => {
               onChangeText={setWithdrawAmount}
               keyboardType="numeric"
               placeholder="Enter amount"
-              placeholderTextColor="#D1D5DB"
+              placeholderTextColor={theme.mutedForeground}
             />
             <View style={styles.otpActions}>
               <TouchableOpacity
@@ -299,23 +298,23 @@ const EarningsScreen = ({ navigation }: any) => {
 };
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: '#F5F5F5' },
-  loadingContainer: { flex: 1, justifyContent: 'center', alignItems: 'center', backgroundColor: '#F5F5F5' },
+  container: { flex: 1, backgroundColor: theme.background },
+  loadingContainer: { flex: 1, justifyContent: 'center', alignItems: 'center', backgroundColor: theme.background },
 
   header: {
     backgroundColor: '#fff', paddingTop: 54, paddingBottom: 18, paddingHorizontal: 20,
     flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center',
-    borderBottomWidth: 1, borderBottomColor: '#F3F4F6',
+    borderBottomWidth: 1, borderBottomColor: theme.border,
   },
-  headerTitle: { fontSize: 22, fontWeight: '900', color: '#111827' },
+  headerTitle: { fontSize: 22, fontWeight: '900', color: theme.darkGreen },
   headerRight: { flexDirection: 'row', alignItems: 'center', gap: 10 },
-  tabPeriod: { fontSize: 14, color: '#6B7280', fontWeight: '600' },
+  tabPeriod: { fontSize: 14, color: theme.mutedForeground, fontWeight: '600' },
   calendarBtn: { padding: 4 },
 
   // Hero card
   heroCard: {
-    margin: 16, backgroundColor: theme.primary, borderRadius: 20, padding: 24,
-    elevation: 4, shadowColor: theme.primary, shadowOffset: { width: 0, height: 4 },
+    margin: 16, backgroundColor: theme.darkGreen, borderRadius: 20, padding: 24,
+    elevation: 4, shadowColor: theme.darkGreen, shadowOffset: { width: 0, height: 4 },
     shadowOpacity: 0.25, shadowRadius: 12,
   },
   heroLabel: { fontSize: 14, color: 'rgba(255,255,255,0.8)', fontWeight: '600' },
@@ -325,56 +324,57 @@ const styles = StyleSheet.create({
 
   // Chart
   chartCard: {
-    marginHorizontal: 16, backgroundColor: '#fff', borderRadius: 18, padding: 18,
+    marginHorizontal: 16, backgroundColor: theme.card, borderRadius: 18, padding: 18,
     elevation: 2, shadowColor: '#000', shadowOffset: { width: 0, height: 1 },
     shadowOpacity: 0.05, shadowRadius: 6, marginBottom: 16,
+    borderWidth: 1, borderColor: theme.border,
   },
-  chartTitle: { fontSize: 14, fontWeight: '700', color: '#374151', marginBottom: 16 },
+  chartTitle: { fontSize: 14, fontWeight: '700', color: theme.foreground, marginBottom: 16 },
   chartBars: { flexDirection: 'row', alignItems: 'flex-end', height: 80, gap: 6 },
   barWrapper: { flex: 1, alignItems: 'center' },
   barTrack: { flex: 1, width: '70%', justifyContent: 'flex-end' },
   barFill: { width: '100%', borderRadius: 4, minHeight: 4 },
-  barLabel: { fontSize: 10, color: '#9CA3AF', marginTop: 6, fontWeight: '600' },
+  barLabel: { fontSize: 10, color: theme.mutedForeground, marginTop: 6, fontWeight: '600' },
 
   // Tabs
   tabsRow: { flexDirection: 'row', marginHorizontal: 16, gap: 8, marginBottom: 16 },
-  tabBtn: { flex: 1, height: 38, borderRadius: 10, backgroundColor: '#fff', justifyContent: 'center', alignItems: 'center', borderWidth: 1, borderColor: '#E5E7EB' },
+  tabBtn: { flex: 1, height: 38, borderRadius: 10, backgroundColor: '#fff', justifyContent: 'center', alignItems: 'center', borderWidth: 1, borderColor: theme.border },
   tabBtnActive: { backgroundColor: theme.primary, borderColor: theme.primary },
-  tabBtnText: { fontSize: 12, fontWeight: '700', color: '#6B7280' },
+  tabBtnText: { fontSize: 12, fontWeight: '700', color: theme.mutedForeground },
   tabBtnTextActive: { color: '#fff' },
 
   // Section
   section: { paddingHorizontal: 16, marginBottom: 8 },
-  sectionTitle: { fontSize: 17, fontWeight: '800', color: '#111827', marginBottom: 12 },
-  emptyCard: { backgroundColor: '#fff', borderRadius: 14, padding: 36, alignItems: 'center' },
-  emptyText: { fontSize: 14, color: '#9CA3AF', marginTop: 10, fontWeight: '600' },
+  sectionTitle: { fontSize: 17, fontWeight: '800', color: theme.darkGreen, marginBottom: 12 },
+  emptyCard: { backgroundColor: theme.card, borderRadius: 14, padding: 36, alignItems: 'center', borderWidth: 1, borderColor: theme.border },
+  emptyText: { fontSize: 14, color: theme.mutedForeground, marginTop: 10, fontWeight: '600' },
 
   // Order row
   orderCard: {
     flexDirection: 'row', alignItems: 'center', gap: 12,
-    backgroundColor: '#fff', borderRadius: 14, padding: 14, marginBottom: 8,
+    backgroundColor: theme.card, borderRadius: 14, padding: 14, marginBottom: 8,
     elevation: 1, shadowColor: '#000', shadowOffset: { width: 0, height: 1 },
-    shadowOpacity: 0.04, shadowRadius: 4,
+    shadowOpacity: 0.04, shadowRadius: 4, borderWidth: 1, borderColor: theme.border,
   },
   orderCheck: {},
   orderInfo: { flex: 1 },
-  orderNum: { fontSize: 14, fontWeight: '800', color: '#111827' },
-  orderMeta: { fontSize: 12, color: '#9CA3AF', marginTop: 3 },
+  orderNum: { fontSize: 14, fontWeight: '800', color: theme.foreground },
+  orderMeta: { fontSize: 12, color: theme.mutedForeground, marginTop: 3 },
   orderRight: { alignItems: 'flex-end' },
-  orderEarning: { fontSize: 16, fontWeight: '900', color: '#111827' },
-  orderPayment: { fontSize: 11, color: '#6B7280', marginTop: 2, fontWeight: '600' },
+  orderEarning: { fontSize: 16, fontWeight: '900', color: theme.darkGreen },
+  orderPayment: { fontSize: 11, color: theme.mutedForeground, marginTop: 2, fontWeight: '600' },
 
   // Summary footer
   summaryFooter: {
     flexDirection: 'row', justifyContent: 'space-between',
-    backgroundColor: '#F9FAFB', marginHorizontal: 16, borderRadius: 12,
+    backgroundColor: theme.secondary, marginHorizontal: 16, borderRadius: 12,
     padding: 14, marginBottom: 16,
   },
-  summaryText: { fontSize: 12, color: '#6B7280', fontWeight: '600' },
+  summaryText: { fontSize: 12, color: theme.darkGreen, fontWeight: '600' },
 
   // Wallet Card
   walletCard: {
-    marginHorizontal: 16, backgroundColor: '#111827', borderRadius: 18,
+    marginHorizontal: 16, backgroundColor: theme.darkGreen, borderRadius: 18,
     padding: 20, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between',
   },
   walletLabel: { fontSize: 13, color: 'rgba(255,255,255,0.7)', fontWeight: '600' },
@@ -388,15 +388,15 @@ const styles = StyleSheet.create({
   // OTP/Withdraw Modal
   otpOverlay: { flex: 1, backgroundColor: 'rgba(0,0,0,0.5)', justifyContent: 'flex-end' },
   otpCard: { backgroundColor: '#fff', borderTopLeftRadius: 28, borderTopRightRadius: 28, padding: 28 },
-  otpTitle: { fontSize: 22, fontWeight: '900', color: '#111827', marginBottom: 8 },
-  otpDesc: { fontSize: 14, color: '#6B7280', marginBottom: 20 },
+  otpTitle: { fontSize: 22, fontWeight: '900', color: theme.darkGreen, marginBottom: 8 },
+  otpDesc: { fontSize: 14, color: theme.mutedForeground, marginBottom: 20 },
   otpInput: {
-    height: 56, borderWidth: 2, borderColor: '#E5E7EB', borderRadius: 14,
-    fontSize: 16, fontWeight: '700', color: '#111827', paddingHorizontal: 16, marginBottom: 16,
+    height: 56, borderWidth: 2, borderColor: theme.border, borderRadius: 14,
+    fontSize: 16, fontWeight: '700', color: theme.foreground, paddingHorizontal: 16, marginBottom: 16,
   },
   otpActions: { flexDirection: 'row', gap: 12 },
   otpCancel: { flex: 1, height: 52, borderRadius: 14, backgroundColor: '#F3F4F6', justifyContent: 'center', alignItems: 'center' },
-  otpCancelText: { fontSize: 16, fontWeight: '700', color: '#6B7280' },
+  otpCancelText: { fontSize: 16, fontWeight: '700', color: theme.mutedForeground },
   otpConfirm: { flex: 2, height: 52, borderRadius: 14, backgroundColor: theme.primary, justifyContent: 'center', alignItems: 'center' },
   otpConfirmText: { fontSize: 16, fontWeight: '800', color: '#fff' },
 });

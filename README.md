@@ -1,11 +1,11 @@
-# dabba-rider-app
+# NearCart Rider App
 
-Dabba Nation Delivery Partner App — React Native (Expo)
+NearCart Delivery Partner App (SnapDoor Ecosystem) — React Native (Expo)
 
 ## Setup
 
 ```bash
-cd dabba-rider-app
+cd NearCart-Rider-App
 npm install
 npx expo start
 ```
@@ -20,14 +20,14 @@ npx expo start
 ## Project Structure
 
 ```
-dabba-rider-app/
+NearCart-Rider-App/
 ├── App.tsx                    # Entry point
 ├── src/
-│   ├── api/api.ts            # Centralized API service (axios)
-│   ├── context/AuthContext.tsx # Auth state management
-│   ├── hooks/socket.ts       # Socket.IO connection
+│   ├── api/api.ts            # Centralized SnapDoor API v1 service (axios)
+│   ├── context/AuthContext.tsx # Auth state management & AsyncStorage tokens
+│   ├── hooks/socket.ts       # Socket.IO connection & live tracking
 │   ├── types/index.ts        # TypeScript type definitions
-│   ├── theme/colors.ts       # Design tokens matching web app
+│   ├── theme/colors.ts       # NearCart brand design tokens
 │   ├── navigation/
 │   │   └── AppNavigator.tsx  # React Navigation setup
 │   ├── screens/
@@ -35,20 +35,18 @@ dabba-rider-app/
 │   │   ├── RegisterScreen.tsx
 │   │   ├── DashboardScreen.tsx
 │   │   ├── ActiveOrderScreen.tsx
+│   │   ├── OrdersScreen.tsx
 │   │   ├── EarningsScreen.tsx
+│   │   ├── KycVerificationScreen.tsx
 │   │   └── ProfileScreen.tsx
 │   └── components/
+│       ├── AppHeader.tsx
+│       ├── AuthShell.tsx
+│       ├── RiderMap.tsx
 │       └── IncomingOrderModal.tsx
 ```
 
-## Backend
+## Backend API
 
-Connects to the same `Dabba_Delight_Backend` API server.
-Update `BASE_URL` in `src/api/api.ts` with your backend URL.
-
-## Environment
-
-Set backend URL in `src/api/api.ts`:
-```ts
-const BASE_URL = 'https://your-backend-url.com';
-```
+Connects to SnapDoor API v1 (`https://api.snapdoor.in/api/v1` or local backend).
+Configure `EXPO_PUBLIC_API_URL` or `EXPO_PUBLIC_API_PORT` in `.env.development.local`.

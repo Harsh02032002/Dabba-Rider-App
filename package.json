@@ -1,6 +1,7 @@
 {
-  "name": "dabba-rider-app",
+  "name": "nearcart-rider-app",
   "version": "1.0.0",
+  "description": "NearCart Partner App for store pickups and customer deliveries",
   "main": "node_modules/expo/AppEntry.js",
   "scripts": {
     "start": "expo start",

@@ -98,16 +98,19 @@ const DashboardScreen = ({ navigation }: any) => {
         setAvailableOrders(availableRes.value.data.orders.slice(0, 3));
       }
 
-      if (kycRes.status === 'fulfilled' && kycRes.value.data?.success) {
-        const kData = kycRes.value.data;
+      if (kycRes.status === 'fulfilled' && (kycRes.value.data?.success || kycRes.value.data?.kyc_status || kycRes.value.data?.kycStatus)) {
+        const kData = kycRes.value.data?.data || kycRes.value.data;
+        const kycStatus = kData.kyc_status || kData.kycStatus || 'pending';
+        const isApproved = !!(kData.is_approved ?? kData.isApproved);
+        const rejectReason = kData.kyc_reject_reason || kData.kycRejectReason || null;
         setKycInfo({
-          kycStatus: kData.kycStatus || 'pending',
-          isApproved: !!kData.isApproved,
-          rejectReason: kData.kycRejectReason || null,
+          kycStatus,
+          isApproved,
+          rejectReason,
         });
         updatePartner({
-          kycStatus: kData.kycStatus,
-          isApproved: !!kData.isApproved,
+          kycStatus,
+          isApproved,
         });
       }
     } catch (e) {
@@ -188,7 +191,7 @@ const DashboardScreen = ({ navigation }: any) => {
       updatePartner({ kycStatus: 'verified', isApproved: true });
       Alert.alert(
         'Account Approved! 🎉',
-        'Badhaai ho! Aapka Rider account admin dwara verify aur approve ho gaya hai. Ab aap online toggle karke delivery orders accept kar sakte hain!'
+        'Congratulations! Your NearCart Rider account has been approved by admin. You can now toggle Online to start receiving delivery orders!'
       );
       fetchData();
     };
@@ -198,11 +201,40 @@ const DashboardScreen = ({ navigation }: any) => {
       updatePartner({ kycStatus: 'rejected', isApproved: false, kycRejectReason: data?.reason });
       Alert.alert(
         'KYC Update',
-        data?.reason || 'Aapke KYC documents reject ho gaye hain. Kripya sahi documents dobara upload karein.'
+        data?.reason || 'Your KYC documents were rejected. Please upload valid documents.'
       );
       fetchData();
     };
 
+    const handleKycUpdated = (data: any) => {
+      const isApproved = !!(data?.is_approved ?? data?.isApproved ?? true);
+      const kycStatus = data?.kyc_status ?? data?.kycStatus ?? (isApproved ? 'verified' : 'pending');
+      const rejectReason = data?.reject_reason ?? data?.reason ?? null;
+      setKycInfo({ kycStatus, isApproved, rejectReason });
+      updatePartner({ kycStatus, isApproved, kycRejectReason: rejectReason });
+      if (isApproved) {
+        Alert.alert(
+          'Account Approved! 🎉',
+          'Congratulations! Your NearCart Rider account has been approved by admin. You can now toggle Online to start receiving delivery orders!'
+        );
+      } else if (kycStatus === 'rejected') {
+        Alert.alert(
+          'KYC Update',
+          rejectReason || 'Your KYC documents were rejected. Please upload valid documents.'
+        );
+      }
+      fetchData();
+    };
+
+    // SnapDoor Rider Events
+    socket.on('rider:delivery:request', handleNewOrder);
+    socket.on('rider:delivery:taken', handleRequestTaken);
+    socket.on('rider:order:assigned', handleOrderAssigned);
+    socket.on('rider:order:ready', handleOrderReady);
+    socket.on('rider:order:cancelled', handleOrderCancelled);
+    socket.on('rider:kyc:updated', handleKycUpdated);
+
+    // Fallbacks
     socket.on('delivery_request', handleNewOrder);
     socket.on('newDeliveryRequest', handleNewOrder);
     socket.on('delivery_request_taken', handleRequestTaken);
@@ -214,6 +246,13 @@ const DashboardScreen = ({ navigation }: any) => {
     socket.on('partner:kyc_rejected', handleKycRejected);
 
     return () => {
+      socket.off('rider:delivery:request', handleNewOrder);
+      socket.off('rider:delivery:taken', handleRequestTaken);
+      socket.off('rider:order:assigned', handleOrderAssigned);
+      socket.off('rider:order:ready', handleOrderReady);
+      socket.off('rider:order:cancelled', handleOrderCancelled);
+      socket.off('rider:kyc:updated', handleKycUpdated);
+
       socket.off('delivery_request', handleNewOrder);
       socket.off('newDeliveryRequest', handleNewOrder);
       socket.off('delivery_request_taken', handleRequestTaken);
