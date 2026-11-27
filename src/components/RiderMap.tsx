@@ -17,7 +17,7 @@ export interface RiderMapProps {
   riderLat?: number;
   riderLng?: number;
   riderHeading?: number | null;
-  deliveryStage?: 'to_store' | 'to_restaurant' | 'to_customer' | 'delivered';
+  deliveryStage?: 'to_restaurant' | 'to_customer' | 'delivered';
   style?: any;
   height?: number;
 }
@@ -129,7 +129,7 @@ const RiderMap = forwardRef<any, RiderMapProps>(({
 html,body,#map{width:100%;height:100%;background:#E8EFF5;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;}
 .spin{
   width:32px;height:32px;border-radius:50%;
-  border:3px solid #108910;border-top-color:transparent;
+  border:3px solid #FF6B00;border-top-color:transparent;
   animation:sp 0.8s linear infinite;margin-bottom:8px;
 }
 @keyframes sp{to{transform:rotate(360deg)}}
@@ -141,7 +141,7 @@ html,body,#map{width:100%;height:100%;background:#E8EFF5;font-family:-apple-syst
 #loader p{color:#6B7280;font-size:12px;font-weight:600;}
 .pulse-ring{
   position:absolute;width:48px;height:48px;border-radius:50%;
-  background:rgba(16,137,16,0.32);top:-4px;left:-4px;
+  background:rgba(255,107,0,0.32);top:-4px;left:-4px;
   animation:pul 1.5s ease-out infinite;pointer-events:none;
 }
 @keyframes pul{0%{transform:scale(0.75);opacity:1;}100%{transform:scale(1.9);opacity:0;}}
@@ -149,7 +149,7 @@ html,body,#map{width:100%;height:100%;background:#E8EFF5;font-family:-apple-syst
   position:relative;width:40px;height:40px;display:flex;align-items:center;justify-content:center;
 }
 .rider-bubble{
-  position:relative;background:#108910;color:#fff;
+  position:relative;background:#FF6B00;color:#fff;
   border-radius:50%;width:38px;height:38px;
   display:flex;align-items:center;justify-content:center;
   border:2.5px solid #fff;box-shadow:0 4px 10px rgba(0,0,0,0.35);
@@ -158,7 +158,7 @@ html,body,#map{width:100%;height:100%;background:#E8EFF5;font-family:-apple-syst
 .heading-cone{
   position:absolute;top:-8px;left:11px;width:0;height:0;
   border-left:9px solid transparent;border-right:9px solid transparent;
-  border-bottom:12px solid #108910;z-index:1;
+  border-bottom:12px solid #FF6B00;z-index:1;
   filter:drop-shadow(0 -1px 2px rgba(0,0,0,0.2));
 }
 #eta-pill{
@@ -313,16 +313,16 @@ function init() {
 
   // Pickup marker (Store)
   var pickupIcon = L.divIcon({
-    html: '<div style="background:#003D29;border-radius:50%;width:34px;height:34px;display:flex;align-items:center;justify-content:center;border:2.5px solid #fff;box-shadow:0 3px 8px rgba(0,0,0,0.3);">' + storeSvg + '</div>',
+    html: '<div style="background:#FF6B00;border-radius:50%;width:34px;height:34px;display:flex;align-items:center;justify-content:center;border:2.5px solid #fff;box-shadow:0 3px 8px rgba(0,0,0,0.3);">' + storeSvg + '</div>',
     iconSize: [34, 34], iconAnchor: [17, 34], className: ''
   });
   L.marker([pickupPos.lat, pickupPos.lng], { icon: pickupIcon })
     .addTo(map)
-    .bindPopup('<b>${safePickupLabel}</b><br><small>Pickup Store</small>');
+    .bindPopup('<b>${safePickupLabel}</b><br><small>Pickup Kitchen</small>');
 
-  // Drop marker (Customer)
+  // Drop marker (Home)
   var dropIcon = L.divIcon({
-    html: '<div style="background:#108910;border-radius:50%;width:34px;height:34px;display:flex;align-items:center;justify-content:center;border:2.5px solid #fff;box-shadow:0 3px 8px rgba(0,0,0,0.3);">' + homeSvg + '</div>',
+    html: '<div style="background:#22C55E;border-radius:50%;width:34px;height:34px;display:flex;align-items:center;justify-content:center;border:2.5px solid #fff;box-shadow:0 3px 8px rgba(0,0,0,0.3);">' + homeSvg + '</div>',
     iconSize: [34, 34], iconAnchor: [17, 34], className: ''
   });
   L.marker([dropPos.lat, dropPos.lng], { icon: dropIcon })
@@ -355,7 +355,7 @@ function init() {
   function updateActiveRoute(rLat, rLng, stage) {
     var target = stage === 'to_customer' ? dropPos : pickupPos;
     var label = stage === 'to_customer' ? 'to Customer Drop' : 'to Pickup Store';
-    var lineColor = stage === 'to_customer' ? '#108910' : '#003D29';
+    var lineColor = stage === 'to_customer' ? '#16A34A' : '#FF6B00';
 
     var movedKm = lastRoutedPos ? haversineKm(lastRoutedPos.lat, lastRoutedPos.lng, rLat, rLng) : 999;
     if (movedKm < 0.03 && lastRoutedStage === stage) return;
@@ -473,7 +473,7 @@ if (document.readyState === 'complete') {
     <View style={[{ width: '100%', height: resolvedHeight, backgroundColor: '#E8EFF5' }, style]}>
       {status === 'loading' && (
         <View style={[StyleSheet.absoluteFill, styles.loaderOverlay]} pointerEvents="none">
-          <ActivityIndicator size="large" color="#108910" />
+          <ActivityIndicator size="large" color="#FF6B00" />
           <Text style={styles.loaderText}>Loading live map...</Text>
         </View>
       )}
@@ -501,7 +501,7 @@ if (document.readyState === 'complete') {
       ) : (
         <WebView
           ref={webRef}
-          source={{ html, baseUrl: 'https://snapdoor.in/' }}
+          source={{ html, baseUrl: 'https://dabbanation.in/' }}
           style={{ flex: 1, opacity: status === 'ready' ? 1 : 0.01 }}
           javaScriptEnabled
           domStorageEnabled
@@ -555,7 +555,7 @@ const styles = StyleSheet.create({
   errorTitle: { fontSize: 16, fontWeight: '800', color: '#111827', marginBottom: 6 },
   errorDesc: { fontSize: 13, color: '#6B7280', marginBottom: 20 },
   retryBtn: {
-    backgroundColor: '#108910',
+    backgroundColor: '#FF6B00',
     paddingHorizontal: 28,
     paddingVertical: 12,
     borderRadius: 12,

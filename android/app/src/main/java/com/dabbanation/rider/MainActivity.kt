@@ -1,4 +1,4 @@
-package com.nearcart.rider
+package com.dabbanation.rider
 
 import android.os.Build
 import android.os.Bundle

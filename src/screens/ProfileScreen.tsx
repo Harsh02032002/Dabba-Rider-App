@@ -8,7 +8,7 @@ import { theme } from '../theme/colors';
 import { AppHeader } from '../components/AppHeader';
 import { deleteAccount } from '../api/api';
 
-const PRIVACY_URL = 'https://snapdoor.in/privacy-policy';
+const PRIVACY_URL = 'https://dabbanation.in/privacy-policy';
 
 const ProfileScreen = ({ navigation }: any) => {
   const { partner, logout } = useAuth();
@@ -247,7 +247,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     alignItems: 'center',
     borderWidth: 4,
-    borderColor: theme.secondary,
+    borderColor: '#fff5f0',
   },
   editBadge: {
     position: 'absolute',
@@ -456,7 +456,7 @@ const styles = StyleSheet.create({
   },
   langBtnActive: {
     borderColor: theme.primary,
-    backgroundColor: theme.secondary,
+    backgroundColor: '#fff5f0',
   },
   langLeft: {
     flexDirection: 'row',

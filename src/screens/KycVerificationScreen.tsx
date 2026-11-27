@@ -60,28 +60,23 @@ export default function KycVerificationScreen({ navigation }: any) {
     try {
       setLoading(true);
       const res = await getKycStatus();
-      const kycData = res.data?.data || res.data;
-      if (res.data?.success || kycData) {
-        setKycStatus(kycData.kyc_status || kycData.kycStatus || 'pending');
-        setIsApproved(!!(kycData.is_approved ?? kycData.isApproved));
-        setRejectReason(kycData.kyc_reject_reason || kycData.kycRejectReason || null);
+      if (res.data?.success) {
+        setKycStatus(res.data.kycStatus || 'pending');
+        setIsApproved(!!res.data.isApproved);
+        setRejectReason(res.data.kycRejectReason || null);
 
-        const docs = kycData.kyc_documents || kycData.kycDocuments || {};
-        const aadhaarDoc = docs.aadhaar || {};
-        const panDoc = docs.pan || {};
-        const dlDoc = docs.driving_license || docs.drivingLicense || {};
-
-        if (aadhaarDoc) {
-          setAadhaarNumber(aadhaarDoc.number || '');
-          setAadhaarUrl(aadhaarDoc.url || '');
+        const docs = res.data.kycDocuments || {};
+        if (docs.aadhaar) {
+          setAadhaarNumber(docs.aadhaar.number || '');
+          setAadhaarUrl(docs.aadhaar.url || '');
         }
-        if (panDoc) {
-          setPanNumber(panDoc.number || '');
-          setPanUrl(panDoc.url || '');
+        if (docs.pan) {
+          setPanNumber(docs.pan.number || '');
+          setPanUrl(docs.pan.url || '');
         }
-        if (dlDoc) {
-          setDrivingLicenseNumber(dlDoc.number || '');
-          setDrivingLicenseUrl(dlDoc.url || '');
+        if (docs.drivingLicense) {
+          setDrivingLicenseNumber(docs.drivingLicense.number || '');
+          setDrivingLicenseUrl(docs.drivingLicense.url || '');
         }
       }
     } catch (err: any) {
@@ -214,14 +209,6 @@ export default function KycVerificationScreen({ navigation }: any) {
     setSubmitting(true);
     try {
       const res = await submitKycDocuments({
-        kyc_documents: {
-          aadhaar: { number: cleanAadhaar, url: aadhaarUrl },
-          pan: { number: cleanPan, url: panUrl },
-          ...(drivingLicenseNumber.trim() && drivingLicenseUrl ? {
-            driving_license: { number: drivingLicenseNumber.trim(), url: drivingLicenseUrl },
-          } : {}),
-        },
-        license_number: drivingLicenseNumber.trim() || undefined,
         aadhaarNumber: cleanAadhaar,
         aadhaarUrl,
         panNumber: cleanPan,
@@ -280,14 +267,9 @@ export default function KycVerificationScreen({ navigation }: any) {
           <View style={styles.statusHeader}>
             <Ionicons name="time" size={26} color="#D97706" />
             <View style={{ flex: 1, marginLeft: 10 }}>
-              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-                <Text style={styles.statusTitleSubmitted}>KYC Submitted - Under Review</Text>
-                <View style={styles.warningChip}>
-                  <Text style={styles.warningChipText}>Under Review</Text>
-                </View>
-              </View>
+              <Text style={styles.statusTitleSubmitted}>Under Admin Review</Text>
               <Text style={styles.statusDesc}>
-                Your KYC documents are under review. Your account will be activated once verified by admin.
+                Aapke documents admin verification me hain. Jald hi account approve ho jayega.
               </Text>
             </View>
           </View>
@@ -670,19 +652,6 @@ const styles = StyleSheet.create({
   statusCardSubmitted: {
     backgroundColor: '#FFFBEB',
     borderColor: '#FDE68A',
-  },
-  warningChip: {
-    backgroundColor: '#FEF3C7',
-    paddingHorizontal: 8,
-    paddingVertical: 2,
-    borderRadius: 8,
-    borderWidth: 1,
-    borderColor: '#F59E0B',
-  },
-  warningChipText: {
-    fontSize: 11,
-    fontWeight: '700',
-    color: '#B45309',
   },
   statusCardRejected: {
     backgroundColor: '#FEF2F2',

@@ -38,13 +38,8 @@ const RegisterScreen = ({ navigation }: any) => {
     setLoading(true);
     setError('');
     try {
-      const { data } = await registerPartner({
-        ...form,
-        name: form.name.trim(),
-        email: form.email.trim(),
-        vehicle_type: form.vehicleType,
-      });
-      await login(data.token, data.rider || data.partner || data);
+      const { data } = await registerPartner({ ...form, name: form.name.trim(), email: form.email.trim() });
+      await login(data.token, data.partner);
     } catch (err: any) {
       setError(err.response?.data?.message || (err.response ? 'Registration failed. Please try again.' : 'Could not reach the server. Check your internet connection.'));
     } finally {

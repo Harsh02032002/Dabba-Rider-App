@@ -16,10 +16,10 @@ import { getAvailableOrders, acceptOrder } from '../api/api';
 import { getSocket } from '../hooks/socket';
 import { theme } from '../theme/colors';
 
-const STORE_LABELS: Record<string, string> = {
+const KITCHEN_LABELS: Record<string, string> = {
   confirmed: 'Confirmed',
-  preparing: 'Packing Items',
-  ready: 'Order Ready',
+  preparing: 'Preparing',
+  ready: 'Food Ready',
   out_for_delivery: 'Out for Delivery',
 };
 
@@ -75,24 +75,11 @@ export default function OrdersScreen() {
       setOrders((prev) => prev.filter((o) => String(o._id) !== id || o.isAssignedToMe));
     };
     const refresh = () => fetchOrders();
-
-    socket.on('rider:delivery:request', refresh);
-    socket.on('rider:delivery:taken', removeOrder);
-    socket.on('rider:order:cancelled', refresh);
-    socket.on('rider:order:status', refresh);
-
-    // Fallbacks
     socket.on('delivery_request', refresh);
     socket.on('delivery_request_taken', removeOrder);
     socket.on('orderCancelled', refresh);
     socket.on('order_status_update', refresh);
-
     return () => {
-      socket.off('rider:delivery:request', refresh);
-      socket.off('rider:delivery:taken', removeOrder);
-      socket.off('rider:order:cancelled', refresh);
-      socket.off('rider:order:status', refresh);
-
       socket.off('delivery_request', refresh);
       socket.off('delivery_request_taken', removeOrder);
       socket.off('orderCancelled', refresh);
@@ -106,13 +93,12 @@ export default function OrdersScreen() {
   const handleAccept = async (order: any) => {
     if (acceptingId) return; // one accept at a time — prevents double taps
     setAcceptingId(order._id);
-    const storeTitle = order.storeName || order.store?.name || order.restaurantName || 'the store';
     try {
       const res = await acceptOrder(order._id);
       if (res.data?.success) {
         Alert.alert(
           'Order Accepted',
-          `Order #${order.orderNumber} is now assigned to you. Head to ${storeTitle} for pickup.`,
+          `Order #${order.orderNumber} is now assigned to you. Head to ${order.restaurantName || 'the restaurant'} for pickup.`,
           [
             {
               text: 'Start Delivery',
@@ -147,10 +133,8 @@ export default function OrdersScreen() {
   const renderOrderItem = ({ item }: { item: any }) => {
     const isAccepting = acceptingId === item._id;
     const isLive = !!item.isAssignedToMe;
-    const storeStatusLabel = STORE_LABELS[item.status];
+    const kitchenLabel = KITCHEN_LABELS[item.status];
     const acceptDisabled = !!acceptingId || atCapacity;
-    const storeTitle = item.storeName || item.store?.name || item.restaurantName || 'NearCart Store';
-    const storeAddress = item.storeAddress || item.store?.address || item.pickupAddress || 'Store Address';
 
     return (
       <View style={[styles.card, isLive && styles.cardActive]}>
@@ -158,17 +142,17 @@ export default function OrdersScreen() {
         <View style={styles.cardHeader}>
           <View style={styles.orderNumRow}>
             <View style={styles.orderIconBadge}>
-              <Ionicons name="cube" size={18} color={theme.darkGreen} />
+              <Ionicons name="cube" size={18} color={theme.primary} />
             </View>
             <View>
               <Text style={styles.orderNumber}>#{item.orderNumber || item._id.slice(-6)}</Text>
               <Text style={styles.orderItemsCount}>
                 {item.items?.length || 1} items • ₹{item.total || item.subtotal}
               </Text>
-              {storeStatusLabel ? (
+              {kitchenLabel ? (
                 <View style={[styles.statusChip, item.status === 'ready' && styles.statusChipReady]}>
                   <Text style={[styles.statusChipText, item.status === 'ready' && styles.statusChipTextReady]}>
-                    {storeStatusLabel}
+                    {kitchenLabel}
                   </Text>
                 </View>
               ) : null}
@@ -187,10 +171,10 @@ export default function OrdersScreen() {
         <View style={styles.locRow}>
           <View style={styles.pickupDot} />
           <View style={styles.locTextCol}>
-            <Text style={styles.locLabel}>PICKUP FROM STORE</Text>
-            <Text style={styles.locTitle}>{storeTitle}</Text>
+            <Text style={styles.locLabel}>PICKUP FROM</Text>
+            <Text style={styles.locTitle}>{item.restaurantName || 'Restaurant'}</Text>
             <Text style={styles.locAddress} numberOfLines={1}>
-              {storeAddress}
+              {item.pickupAddress}
             </Text>
           </View>
         </View>
@@ -199,7 +183,7 @@ export default function OrdersScreen() {
         <View style={styles.routeTrack}>
           <View style={styles.dashedLine} />
           <View style={styles.distanceBadge}>
-            <Ionicons name="bicycle" size={12} color={theme.mutedForeground} />
+            <Ionicons name="bicycle" size={12} color="#6B7280" />
             <Text style={styles.distanceText}>{item.distance || '2'} km</Text>
           </View>
         </View>
@@ -208,7 +192,7 @@ export default function OrdersScreen() {
         <View style={styles.locRow}>
           <View style={styles.dropDot} />
           <View style={styles.locTextCol}>
-            <Text style={styles.locLabel}>DELIVER TO CUSTOMER</Text>
+            <Text style={styles.locLabel}>DELIVER TO</Text>
             <Text style={styles.locTitle}>{item.customerName || 'Customer'}</Text>
             <Text style={styles.locAddress} numberOfLines={2}>
               {item.deliveryAddressStr}
@@ -251,7 +235,7 @@ export default function OrdersScreen() {
 
   return (
     <View style={styles.container}>
-      <StatusBar backgroundColor={theme.darkGreen} barStyle="light-content" />
+      <StatusBar backgroundColor={theme.primary} barStyle="light-content" />
 
       {/* Header */}
       <View style={styles.header}>
@@ -271,7 +255,7 @@ export default function OrdersScreen() {
           <Ionicons
             name={kycInfo.kycStatus === 'submitted' ? 'time' : 'alert-circle'}
             size={20}
-            color={kycInfo.kycStatus === 'submitted' ? '#B45309' : theme.destructive}
+            color={kycInfo.kycStatus === 'submitted' ? '#B45309' : '#DC2626'}
           />
           <View style={{ flex: 1, marginLeft: 8 }}>
             <Text style={styles.kycWarningTitle}>
@@ -371,10 +355,10 @@ export default function OrdersScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: theme.background,
+    backgroundColor: '#F8F9FA',
   },
   header: {
-    backgroundColor: theme.darkGreen,
+    backgroundColor: theme.primary,
     paddingTop: StatusBar.currentHeight ? StatusBar.currentHeight + 16 : 48,
     paddingBottom: 20,
     paddingHorizontal: 20,
@@ -404,11 +388,11 @@ const styles = StyleSheet.create({
   loadingText: {
     marginTop: 12,
     fontSize: 14,
-    color: theme.mutedForeground,
+    color: '#6B7280',
     fontWeight: '500',
   },
   card: {
-    backgroundColor: theme.card,
+    backgroundColor: '#fff',
     borderRadius: 16,
     padding: 16,
     marginBottom: 16,
@@ -418,7 +402,7 @@ const styles = StyleSheet.create({
     shadowRadius: 8,
     elevation: 3,
     borderWidth: 1,
-    borderColor: theme.border,
+    borderColor: '#F3F4F6',
   },
   cardActive: {
     borderColor: theme.primary,
@@ -438,18 +422,18 @@ const styles = StyleSheet.create({
     width: 38,
     height: 38,
     borderRadius: 12,
-    backgroundColor: theme.secondary,
+    backgroundColor: 'rgba(255,107,0,0.1)',
     justifyContent: 'center',
     alignItems: 'center',
   },
   orderNumber: {
     fontSize: 16,
     fontWeight: '800',
-    color: theme.foreground,
+    color: '#111827',
   },
   orderItemsCount: {
     fontSize: 12,
-    color: theme.mutedForeground,
+    color: '#6B7280',
     marginTop: 2,
     fontWeight: '500',
   },
@@ -467,7 +451,7 @@ const styles = StyleSheet.create({
   statusChipText: {
     fontSize: 10,
     fontWeight: '800',
-    color: theme.foreground,
+    color: '#4B5563',
     textTransform: 'uppercase',
   },
   statusChipTextReady: {
@@ -501,17 +485,17 @@ const styles = StyleSheet.create({
   payoutLabel: {
     fontSize: 10,
     fontWeight: '700',
-    color: theme.primary,
+    color: '#16A34A',
     textTransform: 'uppercase',
   },
   payoutValue: {
     fontSize: 18,
     fontWeight: '800',
-    color: theme.darkGreen,
+    color: '#15803D',
   },
   divider: {
     height: 1,
-    backgroundColor: theme.border,
+    backgroundColor: '#F3F4F6',
     marginVertical: 14,
   },
   locRow: {
@@ -523,14 +507,14 @@ const styles = StyleSheet.create({
     width: 10,
     height: 10,
     borderRadius: 5,
-    backgroundColor: theme.pickupMarker,
+    backgroundColor: theme.primary,
     marginTop: 5,
   },
   dropDot: {
     width: 10,
     height: 10,
     borderRadius: 5,
-    backgroundColor: theme.dropMarker,
+    backgroundColor: '#22C55E',
     marginTop: 5,
   },
   locTextCol: {
@@ -539,18 +523,18 @@ const styles = StyleSheet.create({
   locLabel: {
     fontSize: 10,
     fontWeight: '800',
-    color: theme.mutedForeground,
+    color: '#9CA3AF',
     letterSpacing: 0.5,
   },
   locTitle: {
     fontSize: 14,
     fontWeight: '700',
-    color: theme.foreground,
+    color: '#1F2937',
     marginTop: 1,
   },
   locAddress: {
     fontSize: 12,
-    color: theme.mutedForeground,
+    color: '#6B7280',
     marginTop: 2,
     lineHeight: 16,
   },
@@ -564,13 +548,13 @@ const styles = StyleSheet.create({
   dashedLine: {
     width: 2,
     height: 18,
-    backgroundColor: theme.border,
+    backgroundColor: '#E5E7EB',
   },
   distanceBadge: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 4,
-    backgroundColor: theme.secondary,
+    backgroundColor: '#F3F4F6',
     paddingHorizontal: 8,
     paddingVertical: 2,
     borderRadius: 6,
@@ -578,7 +562,7 @@ const styles = StyleSheet.create({
   distanceText: {
     fontSize: 11,
     fontWeight: '600',
-    color: theme.darkGreen,
+    color: '#4B5563',
   },
   actionRow: {
     marginTop: 16,
@@ -593,7 +577,7 @@ const styles = StyleSheet.create({
     gap: 8,
   },
   activeBtn: {
-    backgroundColor: theme.darkGreen,
+    backgroundColor: '#22C55E',
     borderRadius: 12,
     paddingVertical: 12,
     flexDirection: 'row',
@@ -614,12 +598,12 @@ const styles = StyleSheet.create({
   emptyTitle: {
     fontSize: 18,
     fontWeight: '800',
-    color: theme.foreground,
+    color: '#374151',
     marginTop: 16,
   },
   emptySubtitle: {
     fontSize: 13,
-    color: theme.mutedForeground,
+    color: '#9CA3AF',
     textAlign: 'center',
     marginTop: 6,
     lineHeight: 20,
@@ -631,11 +615,11 @@ const styles = StyleSheet.create({
     gap: 6,
     paddingHorizontal: 16,
     paddingVertical: 8,
-    backgroundColor: theme.secondary,
+    backgroundColor: '#FFF7ED',
     borderRadius: 20,
   },
   refreshBtnText: {
-    color: theme.darkGreen,
+    color: theme.primary,
     fontWeight: '700',
     fontSize: 13,
   },
@@ -662,7 +646,7 @@ const styles = StyleSheet.create({
     marginTop: 2,
   },
   kycWarningBtn: {
-    backgroundColor: theme.destructive,
+    backgroundColor: '#DC2626',
     paddingHorizontal: 10,
     paddingVertical: 5,
     borderRadius: 8,

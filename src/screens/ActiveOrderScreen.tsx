@@ -10,33 +10,30 @@ import { getCurrentOrder, updateOrderStatus, confirmDeliveryOTP, sendDeliveryOTP
 import { emitOrderStatusUpdate, emitLocationUpdate, getSocket } from '../hooks/socket';
 import { Order, DeliveryStatus } from '../types';
 import { theme } from '../theme/colors';
-import RiderMap from '../components/RiderMap'; // Uses OpenStreetMap, no API key needed
+import RiderMap from '../components/RiderMap'; // ✅ FREE — uses OpenStreetMap, no API key needed
 
 const { width, height } = Dimensions.get('window');
 
 /** Rider leg steps — mirrors backend Order.deliveryStatus */
 const statusFlow: { status: DeliveryStatus; label: string; next: DeliveryStatus | null; icon: string }[] = [
-  { status: 'assigned', label: 'Reached Store', next: 'arrived_at_store', icon: 'storefront-outline' },
-  { status: 'arrived_at_store', label: 'Picked Up — Start Delivery', next: 'picked_up', icon: 'bag-check-outline' },
+  { status: 'assigned', label: 'Reached Restaurant', next: 'arrived_at_restaurant', icon: 'storefront-outline' },
+  { status: 'arrived_at_restaurant', label: 'Picked Up — Start Delivery', next: 'picked_up', icon: 'bag-check-outline' },
   { status: 'picked_up', label: 'Deliver to Customer', next: 'delivered', icon: 'bicycle-outline' },
   { status: 'delivered', label: 'Delivered', next: null, icon: 'checkmark-circle' },
 ];
 
-/** Older orders or backward compatibility derivation */
+/** Older orders have no deliveryStatus — derive it from the kitchen status */
 const getDeliveryStep = (order: Order | null): DeliveryStatus => {
   if (!order) return 'assigned';
   if (order.status === 'delivered') return 'delivered';
-  if (order.deliveryStatus) {
-    if ((order.deliveryStatus as any) === 'arrived_at_restaurant') return 'arrived_at_store';
-    return order.deliveryStatus;
-  }
+  if (order.deliveryStatus) return order.deliveryStatus;
   return order.status === 'out_for_delivery' ? 'picked_up' : 'assigned';
 };
 
-const STORE_HINTS: Record<string, string> = {
-  confirmed: 'Store confirmed the order — items are being prepared',
-  preparing: 'Order items are being packed',
-  ready: 'Order is packed & ready for pickup',
+const KITCHEN_HINTS: Record<string, string> = {
+  confirmed: 'Restaurant confirmed the order — food is being prepared',
+  preparing: 'Food is being prepared',
+  ready: 'Food is ready for pickup',
 };
 
 const ActiveOrderScreen = ({ navigation, route }: any) => {
@@ -75,7 +72,7 @@ const ActiveOrderScreen = ({ navigation, route }: any) => {
     if (!isReadOnly) fetchOrder();
   }, [fetchOrder, isReadOnly]);
 
-  // Store updates (preparing / ready) and cancellation for this order
+  // Kitchen updates (preparing / ready) and cancellation for this order
   useEffect(() => {
     const socket = getSocket();
     if (!socket || isReadOnly || !order?._id) return;
@@ -99,20 +96,10 @@ const ActiveOrderScreen = ({ navigation, route }: any) => {
         { text: 'OK', onPress: () => navigation.goBack() },
       ]);
     };
-
-    socket.on('rider:order:status', onUpdate);
-    socket.on('rider:order:ready', onUpdate);
-    socket.on('rider:order:cancelled', onCancelled);
-
-    // Fallbacks for compatibility
     socket.on('order_status_update', onUpdate);
     socket.on('order_ready', onUpdate);
     socket.on('orderCancelled', onCancelled);
-
     return () => {
-      socket.off('rider:order:status', onUpdate);
-      socket.off('rider:order:ready', onUpdate);
-      socket.off('rider:order:cancelled', onCancelled);
       socket.off('order_status_update', onUpdate);
       socket.off('order_ready', onUpdate);
       socket.off('orderCancelled', onCancelled);
@@ -202,9 +189,7 @@ const ActiveOrderScreen = ({ navigation, route }: any) => {
       }
       Alert.alert(
         'Status Updated',
-        nextStatus === 'picked_up'
-          ? 'Order picked up. The customer has been notified.'
-          : 'Store notified that you have arrived.',
+        nextStatus === 'picked_up' ? 'Order picked up. The customer has been notified.' : 'Restaurant notified that you have arrived.',
       );
     } catch (err: any) {
       const message = err.response?.data?.message || (err.response ? 'Failed to update status.' : 'Network error. Please try again.');
@@ -286,10 +271,7 @@ const ActiveOrderScreen = ({ navigation, route }: any) => {
     dropLng = 76.7550;
   }
 
-  const storeName = order?.storeName || (order as any)?.store?.name || order?.restaurantName || 'NearCart Store';
-  const pickupAddr = order?.storeAddress || (order as any)?.store?.address || order?.pickupAddress || 'Store Address';
-
-  const pickupStrCheck = `${storeName} ${pickupAddr}`.toLowerCase();
+  const pickupStrCheck = `${order?.restaurantName || ''} ${order?.pickupAddress || ''}`.toLowerCase();
   if (pickupStrCheck.includes('sector 41') || pickupStrCheck.includes('buterla') || pickupStrCheck.includes('geeta')) {
     pickupLat = 30.7325;
     pickupLng = 76.7410;
@@ -298,8 +280,8 @@ const ActiveOrderScreen = ({ navigation, route }: any) => {
   const deliveryStep = getDeliveryStep(order);
   const currentStep = statusFlow.find((s) => s.status === deliveryStep);
   const stepIndex = statusFlow.findIndex((s) => s.status === deliveryStep);
-  const storeHint = deliveryStep === 'assigned' || deliveryStep === 'arrived_at_store'
-    ? STORE_HINTS[order?.status || '']
+  const kitchenHint = deliveryStep === 'assigned' || deliveryStep === 'arrived_at_restaurant'
+    ? KITCHEN_HINTS[order?.status || '']
     : undefined;
 
   const customerPhone = (order as any)?.userId?.phone || (order as any)?.customerPhone;
@@ -328,7 +310,7 @@ const ActiveOrderScreen = ({ navigation, route }: any) => {
         <RiderMap
           pickupLat={pickupLat}
           pickupLng={pickupLng}
-          pickupLabel={storeName}
+          pickupLabel={order.restaurantName || 'Pickup'}
           dropLat={dropLat}
           dropLng={dropLng}
           dropLabel={customerName}
@@ -381,17 +363,17 @@ const ActiveOrderScreen = ({ navigation, route }: any) => {
 
         {/* Pickup Location */}
         <View style={styles.locationRow}>
-          <View style={styles.pickupDot} />
+          <View style={styles.orangeDot} />
           <View style={styles.locationInfo}>
-            <Text style={styles.locationLabel}>Pickup Store</Text>
-            <Text style={styles.locationName} numberOfLines={1}>{storeName}</Text>
-            <Text style={styles.locationAddr} numberOfLines={2}>{pickupAddr}</Text>
+            <Text style={styles.locationLabel}>Pickup Location</Text>
+            <Text style={styles.locationName} numberOfLines={1}>{order.restaurantName || 'Restaurant'}</Text>
+            <Text style={styles.locationAddr} numberOfLines={2}>{order.pickupAddress || 'Restaurant Address'}</Text>
           </View>
           <TouchableOpacity
             style={styles.navIconBtn}
-            onPress={() => openNavigation(pickupLat, pickupLng, storeName)}
+            onPress={() => openNavigation(pickupLat, pickupLng, order.restaurantName || 'Pickup')}
           >
-            <Ionicons name="navigate" size={18} color={theme.darkGreen} />
+            <Ionicons name="navigate" size={18} color={theme.primary} />
           </TouchableOpacity>
         </View>
 
@@ -399,7 +381,7 @@ const ActiveOrderScreen = ({ navigation, route }: any) => {
 
         {/* Drop Location */}
         <View style={styles.locationRow}>
-          <View style={styles.dropDot} />
+          <View style={styles.greenDot} />
           <View style={styles.locationInfo}>
             <Text style={styles.locationLabel}>Drop Location</Text>
             <Text style={styles.locationAddr} numberOfLines={2}>{deliveryAddrStr}</Text>
@@ -408,7 +390,7 @@ const ActiveOrderScreen = ({ navigation, route }: any) => {
             style={styles.navIconBtn}
             onPress={() => openNavigation(dropLat, dropLng, 'Customer Location')}
           >
-            <Ionicons name="navigate" size={18} color={theme.primary} />
+            <Ionicons name="navigate" size={18} color="#22C55E" />
           </TouchableOpacity>
         </View>
 
@@ -423,7 +405,7 @@ const ActiveOrderScreen = ({ navigation, route }: any) => {
             <Text style={styles.customerLabel}>Customer: {customerName}</Text>
             {customerPhone && (
               <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4, marginTop: 2 }}>
-                <Ionicons name="call-outline" size={13} color={theme.mutedForeground} />
+                <Ionicons name="call-outline" size={13} color="#6B7280" />
                 <Text style={styles.customerPhone}>{customerPhone}</Text>
               </View>
             )}
@@ -448,8 +430,8 @@ const ActiveOrderScreen = ({ navigation, route }: any) => {
                 : 'Cash on Delivery (COD)'}
             </Text>
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 5, marginTop: 3 }}>
-              <Ionicons name="bicycle-outline" size={14} color={theme.primary} />
-              <Text style={{ fontSize: 13, color: theme.primary, fontWeight: '700' }}>
+              <Ionicons name="bicycle-outline" size={14} color="#16A34A" />
+              <Text style={{ fontSize: 13, color: '#16A34A', fontWeight: '700' }}>
                 Delivery Fee (Your Earning): ₹{order.payout || order.riderPayout || order.deliveryFee || 30}
               </Text>
             </View>
@@ -459,15 +441,15 @@ const ActiveOrderScreen = ({ navigation, route }: any) => {
 
         <View style={styles.divider} />
 
-        {!isReadOnly && storeHint ? (
-          <View style={[styles.storeBanner, order.status === 'ready' && styles.storeBannerReady, { flexDirection: 'row', alignItems: 'center', gap: 8 }]}>
+        {!isReadOnly && kitchenHint ? (
+          <View style={[styles.kitchenBanner, order.status === 'ready' && styles.kitchenBannerReady, { flexDirection: 'row', alignItems: 'center', gap: 8 }]}>
             <Ionicons
-              name={order.status === 'ready' ? 'checkmark-circle' : 'time-outline'}
+              name={order.status === 'ready' ? 'checkmark-circle' : 'restaurant-outline'}
               size={18}
-              color={order.status === 'ready' ? '#166534' : theme.darkGreen}
+              color={order.status === 'ready' ? '#166534' : '#92400E'}
             />
-            <Text style={[styles.storeBannerText, order.status === 'ready' && styles.storeBannerTextReady, { flex: 1 }]}>
-              {storeHint}
+            <Text style={[styles.kitchenBannerText, order.status === 'ready' && styles.kitchenBannerTextReady, { flex: 1 }]}>
+              {kitchenHint}
             </Text>
           </View>
         ) : null}
@@ -518,7 +500,7 @@ const ActiveOrderScreen = ({ navigation, route }: any) => {
 
         {!isReadOnly && order.status === 'delivered' && (
           <View style={styles.deliveredBanner}>
-            <Ionicons name="checkmark-circle" size={28} color={theme.primary} />
+            <Ionicons name="checkmark-circle" size={28} color="#22C55E" />
             <Text style={styles.deliveredText}>Order Delivered Successfully!</Text>
           </View>
         )}
@@ -610,8 +592,8 @@ const ActiveOrderScreen = ({ navigation, route }: any) => {
 };
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: theme.background },
-  loadingContainer: { flex: 1, justifyContent: 'center', alignItems: 'center', backgroundColor: theme.background },
+  container: { flex: 1, backgroundColor: '#fff' },
+  loadingContainer: { flex: 1, justifyContent: 'center', alignItems: 'center', backgroundColor: '#F5F5F5' },
 
   // Map
   mapDeliveredBar: {
@@ -667,70 +649,70 @@ const styles = StyleSheet.create({
     borderRadius: 20, elevation: 3, zIndex: 10,
     left: width / 2 - 65,
   },
-  mapTitleText: { fontSize: 15, fontWeight: '700', color: theme.darkGreen },
+  mapTitleText: { fontSize: 15, fontWeight: '700', color: '#111827' },
 
   // Bottom Sheet
-  bottomSheet: { flex: 1, backgroundColor: '#fff', paddingHorizontal: 20, paddingTop: 20, borderTopLeftRadius: 24, borderTopRightRadius: 24 },
+  bottomSheet: { flex: 1, backgroundColor: '#fff', paddingHorizontal: 20, paddingTop: 20 },
 
   // Location rows
   locationRow: { flexDirection: 'row', alignItems: 'flex-start', gap: 14, marginBottom: 4 },
-  pickupDot: { width: 14, height: 14, borderRadius: 7, backgroundColor: theme.pickupMarker, marginTop: 4 },
-  dropDot: { width: 14, height: 14, borderRadius: 7, backgroundColor: theme.dropMarker, marginTop: 4 },
+  orangeDot: { width: 14, height: 14, borderRadius: 7, backgroundColor: theme.primary, marginTop: 4 },
+  greenDot: { width: 14, height: 14, borderRadius: 7, backgroundColor: '#22C55E', marginTop: 4 },
   locationInfo: { flex: 1 },
-  locationLabel: { fontSize: 11, fontWeight: '800', color: theme.mutedForeground, textTransform: 'uppercase', letterSpacing: 0.5 },
-  locationName: { fontSize: 16, fontWeight: '800', color: theme.foreground, marginTop: 2 },
-  locationAddr: { fontSize: 13, color: theme.mutedForeground, marginTop: 2, lineHeight: 18 },
+  locationLabel: { fontSize: 11, fontWeight: '800', color: '#9CA3AF', textTransform: 'uppercase', letterSpacing: 0.5 },
+  locationName: { fontSize: 16, fontWeight: '800', color: '#111827', marginTop: 2 },
+  locationAddr: { fontSize: 13, color: '#6B7280', marginTop: 2, lineHeight: 18 },
   navIconBtn: {
     width: 36, height: 36, borderRadius: 18,
-    backgroundColor: theme.secondary, justifyContent: 'center', alignItems: 'center', marginTop: 4,
-    borderWidth: 1, borderColor: theme.border,
+    backgroundColor: '#F9FAFB', justifyContent: 'center', alignItems: 'center', marginTop: 4,
+    borderWidth: 1, borderColor: '#E5E7EB',
   },
-  routeLine: { width: 2, height: 18, backgroundColor: theme.border, marginLeft: 6, marginVertical: 3 },
-  divider: { height: 1, backgroundColor: theme.border, marginVertical: 16 },
+  routeLine: { width: 2, height: 18, backgroundColor: '#E5E7EB', marginLeft: 6, marginVertical: 3 },
+  divider: { height: 1, backgroundColor: '#F3F4F6', marginVertical: 16 },
 
   // Customer
   customerRow: { flexDirection: 'row', alignItems: 'center', gap: 12 },
-  customerAvatar: { width: 44, height: 44, borderRadius: 22, backgroundColor: theme.darkGreen, justifyContent: 'center', alignItems: 'center' },
+  customerAvatar: { width: 44, height: 44, borderRadius: 22, backgroundColor: theme.primary, justifyContent: 'center', alignItems: 'center' },
   customerInitial: { fontSize: 18, fontWeight: '900', color: '#fff' },
   customerInfo: { flex: 1 },
-  customerLabel: { fontSize: 15, fontWeight: '700', color: theme.foreground },
-  customerPhone: { fontSize: 13, color: theme.mutedForeground, marginTop: 2 },
-  callBtn: { width: 40, height: 40, borderRadius: 20, backgroundColor: theme.primary, justifyContent: 'center', alignItems: 'center' },
+  customerLabel: { fontSize: 15, fontWeight: '700', color: '#111827' },
+  customerPhone: { fontSize: 13, color: '#6B7280', marginTop: 2 },
+  callBtn: { width: 40, height: 40, borderRadius: 20, backgroundColor: '#22C55E', justifyContent: 'center', alignItems: 'center' },
 
   // Payment
   paymentRow: { flexDirection: 'row', alignItems: 'center', gap: 12 },
-  paymentIconBox: { width: 40, height: 40, borderRadius: 12, backgroundColor: theme.secondary, justifyContent: 'center', alignItems: 'center' },
-  paymentMode: { flex: 1, fontSize: 14, fontWeight: '700', color: theme.foreground },
-  paymentAmt: { fontSize: 20, fontWeight: '900', color: theme.darkGreen },
+  paymentIconBox: { width: 40, height: 40, borderRadius: 12, backgroundColor: '#FFF4ED', justifyContent: 'center', alignItems: 'center' },
+  paymentMode: { flex: 1, fontSize: 14, fontWeight: '700', color: '#374151' },
+  paymentAmt: { fontSize: 20, fontWeight: '900', color: '#111827' },
 
   // Status steps
   statusSteps: { flexDirection: 'row', alignItems: 'flex-start', justifyContent: 'center', marginBottom: 20 },
   stepItem: { alignItems: 'center', width: 90 },
-  stepConnector: { flex: 1, height: 2, backgroundColor: theme.border, marginTop: 14 },
+  stepConnector: { flex: 1, height: 2, backgroundColor: '#E5E7EB', marginTop: 14 },
   stepDot: { width: 30, height: 30, borderRadius: 15, justifyContent: 'center', alignItems: 'center', marginBottom: 6 },
-  stepDone: { backgroundColor: theme.primary },
-  stepActive: { backgroundColor: theme.secondary, borderWidth: 2.5, borderColor: theme.primary },
+  stepDone: { backgroundColor: '#22C55E' },
+  stepActive: { backgroundColor: '#FFF4ED', borderWidth: 2.5, borderColor: theme.primary },
   stepPending: { backgroundColor: '#F3F4F6' },
   stepInner: { width: 10, height: 10, borderRadius: 5 },
   stepLabel: { fontSize: 10, fontWeight: '700', textAlign: 'center', lineHeight: 14 },
   stepLabelActive: { color: theme.primary },
-  stepLabelPending: { color: theme.mutedForeground },
+  stepLabelPending: { color: '#9CA3AF' },
 
   // Action button
   actionBtn: {
-    backgroundColor: theme.darkGreen, borderRadius: 16, height: 58,
+    backgroundColor: '#111827', borderRadius: 16, height: 58,
     flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 10, marginBottom: 12,
   },
   actionBtnText: { fontSize: 16, fontWeight: '800', color: '#fff' },
-  storeBanner: {
-    backgroundColor: theme.secondary,
+  kitchenBanner: {
+    backgroundColor: '#FFF7ED',
     borderRadius: 12,
     padding: 12,
     marginBottom: 16,
   },
-  storeBannerReady: { backgroundColor: '#DCFCE7' },
-  storeBannerText: { fontSize: 13, fontWeight: '700', color: theme.darkGreen },
-  storeBannerTextReady: { color: '#15803D' },
+  kitchenBannerReady: { backgroundColor: '#DCFCE7' },
+  kitchenBannerText: { fontSize: 13, fontWeight: '700', color: '#9A3412' },
+  kitchenBannerTextReady: { color: '#15803D' },
   deliveredBanner: {
     backgroundColor: '#DCFCE7', borderRadius: 14, padding: 16,
     flexDirection: 'row', alignItems: 'center', gap: 12, marginBottom: 12,
@@ -740,16 +722,16 @@ const styles = StyleSheet.create({
   // OTP Modal
   otpOverlay: { flex: 1, backgroundColor: 'rgba(0,0,0,0.55)', justifyContent: 'flex-end' },
   otpCard: { backgroundColor: '#fff', borderTopLeftRadius: 28, borderTopRightRadius: 28, padding: 28 },
-  otpTitle: { fontSize: 22, fontWeight: '900', color: theme.darkGreen, marginBottom: 8 },
-  otpDesc: { fontSize: 14, color: theme.mutedForeground, marginBottom: 24, lineHeight: 20 },
+  otpTitle: { fontSize: 22, fontWeight: '900', color: '#111827', marginBottom: 8 },
+  otpDesc: { fontSize: 14, color: '#6B7280', marginBottom: 24, lineHeight: 20 },
   otpInput: {
     height: 72, borderWidth: 2.5, borderColor: theme.primary, borderRadius: 16,
-    fontSize: 34, fontWeight: '900', color: theme.foreground, letterSpacing: 14, marginBottom: 12,
+    fontSize: 34, fontWeight: '900', color: '#111827', letterSpacing: 14, marginBottom: 12,
   },
-  otpError: { fontSize: 13, color: theme.destructive, textAlign: 'center', marginBottom: 12 },
+  otpError: { fontSize: 13, color: '#EF4444', textAlign: 'center', marginBottom: 12 },
   otpActions: { flexDirection: 'row', gap: 12 },
   otpCancel: { flex: 1, height: 54, borderRadius: 14, backgroundColor: '#F3F4F6', justifyContent: 'center', alignItems: 'center' },
-  otpCancelText: { fontSize: 16, fontWeight: '700', color: theme.mutedForeground },
+  otpCancelText: { fontSize: 16, fontWeight: '700', color: '#6B7280' },
   otpConfirm: { flex: 2, height: 54, borderRadius: 14, backgroundColor: theme.primary, justifyContent: 'center', alignItems: 'center' },
   otpConfirmText: { fontSize: 16, fontWeight: '800', color: '#fff' },
 });

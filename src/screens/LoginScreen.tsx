@@ -34,9 +34,7 @@ const LoginScreen = ({ navigation }: any) => {
     setError('');
     setInfoMessage('');
     try {
-      const cleanPhone = identifier.trim().replace(/\D/g, '').slice(-10);
       const { data } = await sendPartnerLoginOtp({
-        phone: cleanPhone || identifier.trim(),
         identifier: identifier.trim(),
         password: loginMode === 'password' ? password : undefined,
       });
@@ -46,7 +44,7 @@ const LoginScreen = ({ navigation }: any) => {
         message: data?.message,
       });
       setOtpStep(true);
-      setInfoMessage(data?.message || 'Your NearCart Rider verification code has been sent via SMS & Email.');
+      setInfoMessage(data?.message || '6-digit OTP sent to your Email & Phone number.');
     } catch (err: any) {
       setError(err.response?.data?.message || 'Login failed. Please check your credentials.');
     } finally {
@@ -63,18 +61,11 @@ const LoginScreen = ({ navigation }: any) => {
     setLoading(true);
     setError('');
     try {
-      const cleanPhone = identifier.trim().replace(/\D/g, '').slice(-10);
       const { data } = await verifyPartnerLoginOtp({
-        phone: cleanPhone || identifier.trim(),
         identifier: identifier.trim(),
         otp: otp.trim(),
       });
-      const rider = data?.rider || data?.partner || data?.user;
-      if (data?.token && rider) {
-        await login(data.token, rider);
-      } else if (data?.token) {
-        await login(data.token, data);
-      }
+      await login(data.token, data.partner);
     } catch (err: any) {
       setError(err.response?.data?.message || 'Invalid or expired OTP. Please try again.');
     } finally {
@@ -86,13 +77,11 @@ const LoginScreen = ({ navigation }: any) => {
     setLoading(true);
     setError('');
     try {
-      const cleanPhone = identifier.trim().replace(/\D/g, '').slice(-10);
       const { data } = await sendPartnerLoginOtp({
-        phone: cleanPhone || identifier.trim(),
         identifier: identifier.trim(),
         password: loginMode === 'password' ? password : undefined,
       });
-      setInfoMessage(data?.message || 'Your NearCart Rider verification code has been resent via SMS & Email.');
+      setInfoMessage(data?.message || 'New 6-digit OTP sent to your Email & Phone.');
     } catch (err: any) {
       setError(err.response?.data?.message || 'Could not resend OTP.');
     } finally {
@@ -114,8 +103,8 @@ const LoginScreen = ({ navigation }: any) => {
             style={styles.logo}
             resizeMode="contain"
           />
-          <Text style={styles.brandTitle}>Near<Text style={{ color: theme.primary }}>Cart</Text> <Text style={{ color: theme.darkGreen }}>Rider</Text></Text>
-          <Text style={styles.brandSub}>SnapDoor Partner App</Text>
+          <Text style={styles.brandTitle}>Dabba <Text style={{ color: theme.primary }}>Nation</Text></Text>
+          <Text style={styles.brandSub}>Rider Partner App</Text>
         </View>
 
         <View style={styles.formCard}>
@@ -270,7 +259,7 @@ const LoginScreen = ({ navigation }: any) => {
         </View>
 
         <View style={styles.footer}>
-          <Text style={styles.footerText}>New to NearCart? </Text>
+          <Text style={styles.footerText}>New to Dabba Nation? </Text>
           <TouchableOpacity onPress={() => navigation.navigate('Register')}>
             <Text style={styles.footerLink}>Register Now</Text>
           </TouchableOpacity>

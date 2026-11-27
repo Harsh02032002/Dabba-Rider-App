@@ -1,58 +1,54 @@
 /**
- * NearCart Rider design tokens (SnapDoor Ecosystem).
- * Matches NearCart Web and SnapDoor Design System.
+ * Dabba Nation design tokens (Rider app).
+ * Same values as user-app/src/theme — keep both apps in sync.
  */
 import { Platform, TextStyle, ViewStyle } from 'react-native';
 
 export const colors = {
-  primary: '#108910',
-  primaryPressed: '#0B5E0B',
-  primaryDisabled: '#86D286',
-  primarySoft: '#E3F2E3',
-  primaryBorder: '#A3E3B5',
-  brandGreen: '#108910',
-  darkGreen: '#003D29',
+  primary: '#FF6B00',
+  primaryPressed: '#E65F00',
+  primaryDisabled: '#FFB380',
+  primarySoft: '#FFF4EC',
+  primaryBorder: '#FFD8BD',
+  brandGreen: '#4CAF50',
 
-  canvas: '#F7F5F0',
+  canvas: '#FAF8F3',
   surface: '#FFFFFF',
-  surfaceMuted: '#EFE9DC',
+  surfaceMuted: '#F5F3EE',
   overlay: 'rgba(17, 17, 17, 0.5)',
-  ink: '#14231C', // dark surfaces (offline state)
+  ink: '#1C1C1E', // dark surfaces (offline state)
 
-  text: '#14231C',
+  text: '#1A1A1A',
   textSecondary: '#5F6368',
   textTertiary: '#9AA0A6',
   textInverse: '#FFFFFF',
 
-  border: '#E2E4EA',
-  divider: '#E8EAF0',
+  border: '#E8E5DE',
+  divider: '#F0EEE8',
 
-  success: '#108910',
-  successStrong: '#0B5E0B',
-  successSoft: '#E3F2E3',
+  success: '#22C55E',
+  successStrong: '#15803D',
+  successSoft: '#ECFDF3',
   warning: '#F59E0B',
   warningStrong: '#B45309',
   warningSoft: '#FFFBEB',
-  danger: '#EF4444',
+  danger: '#DC2626',
   dangerSoft: '#FEF2F2',
   info: '#2563EB',
   infoSoft: '#EFF6FF',
   rating: '#F5A623',
 } as const;
 
-/** Store / order status as seen by the rider */
-export const storeStatus: Record<string, { bg: string; fg: string; label: string }> = {
+/** Kitchen status of an order as seen by the rider */
+export const kitchenStatus: Record<string, { bg: string; fg: string; label: string }> = {
   pending: { bg: '#FEF3C7', fg: '#92400E', label: 'Pending' },
   confirmed: { bg: '#DBEAFE', fg: '#1E40AF', label: 'Confirmed' },
-  preparing: { bg: '#E9D5FF', fg: '#7C3AED', label: 'Packing' },
-  ready: { bg: '#E3F2E3', fg: '#003D29', label: 'Ready for Pickup' },
-  out_for_delivery: { bg: '#FED7AA', fg: '#EA580C', label: 'Out for Delivery' },
+  preparing: { bg: '#E9D5FF', fg: '#7C3AED', label: 'Preparing' },
+  ready: { bg: '#CCFBF1', fg: '#0F766E', label: 'Food ready' },
+  out_for_delivery: { bg: '#FED7AA', fg: '#EA580C', label: 'Out for delivery' },
   delivered: { bg: '#D1FAE5', fg: '#065F46', label: 'Delivered' },
   cancelled: { bg: '#FEE2E2', fg: '#DC2626', label: 'Cancelled' },
 };
-
-// Aliased for compatibility
-export const kitchenStatus = storeStatus;
 
 export const spacing = { xxs: 2, xs: 4, sm: 8, md: 12, lg: 16, xl: 20, xxl: 24, xxxl: 32, screen: 16 } as const;
 export const radius = { sm: 8, md: 12, lg: 16, xl: 20, pill: 999 } as const;

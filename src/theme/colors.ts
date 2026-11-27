@@ -1,72 +1,49 @@
-// NearCart Rider Brand Design System
-// Matches NearCart Web (globals.css & constants/colors.ts)
-
+// Theme constants matching the web app's index.css
 export const Colors = {
-  // Brand Accents
-  primary: '#108910',              // Bright Emerald Green (Main CTA / Active status)
-  primaryHover: '#0B5E0B',         // Deep green for pressed/hover states
-  primaryForeground: '#FFFFFF',    // White text on primary buttons
-  accent: '#108910',
+  background: '#FAF8F3',
+  foreground: '#171B26',
+  card: '#FFFFFF',
+  cardForeground: '#171B26',
+  primary: '#FF6B00',
+  primaryForeground: '#FFFFFF',
+  secondary: '#EEEFF3',
+  secondaryForeground: '#171B26',
+  muted: '#E8EAF0',
+  mutedForeground: '#6B7280',
+  accent: '#FF6B00',
   accentForeground: '#FFFFFF',
-  
-  // Surfaces & Backgrounds
-  background: '#F7F5F0',           // Signature Warm Cream background
-  creamDeep: '#EFE9DC',            // Deeper cream for borders/secondary tiles
-  card: '#FFFFFF',                 // Clean white card surfaces
-  cardForeground: '#14231C',       // NearCart dark ink text
-  
-  // Ink & Headers
-  darkGreen: '#003D29',            // Deep Forest Green (Top bar, section titles)
-  foreground: '#14231C',           // Charcoal/dark green body text
-  
-  // Supporting Tints
-  secondary: '#E3F2E3',            // Very soft light green tint (chips, badge backgrounds)
-  secondaryForeground: '#003D29',  // Forest green text on light badges
-  
-  // Neutrals & Borders
-  muted: '#E8EAF0',                // Divider & inactive input lines
-  mutedForeground: '#6B7280',      // Subtitle / helper text
-  border: '#E2E4EA',               // Clean hairline borders
-  
-  // Status Colors
-  online: '#108910',               // Online indicator
-  offline: '#9CA3AF',              // Offline / gray indicator
-  success: '#108910',              // Task complete / success
-  successForeground: '#FFFFFF',
-  warning: '#F59E0B',              // Alerts / KYC Pending
-  warningForeground: '#FFFFFF',
-  destructive: '#EF4444',          // Cancelled / rejection / errors
+  destructive: '#EF4444',
   destructiveForeground: '#FFFFFF',
-  
-  // Map Elements
-  pickupMarker: '#003D29',         // Forest green marker for store pickup
-  dropMarker: '#108910',           // Emerald marker for customer drop
+  success: '#22C55E',
+  successForeground: '#FFFFFF',
+  warning: '#F59E0B',
+  warningForeground: '#FFFFFF',
+  border: '#E2E4EA',
+  online: '#22C55E',
+  offline: '#999999',
 };
 
 export const DarkColors = {
-  background: '#0D1410',
-  foreground: '#F0F5F2',
-  card: '#16221B',
-  cardForeground: '#F0F5F2',
-  primary: '#108910',
+  background: '#111827',
+  foreground: '#F0F2F5',
+  card: '#1E2433',
+  cardForeground: '#F0F2F5',
+  primary: '#FF6B00',
   primaryForeground: '#FFFFFF',
-  accent: '#108910',
+  secondary: '#252D3D',
+  secondaryForeground: '#F0F2F5',
+  muted: '#252D3D',
+  mutedForeground: '#7E8899',
+  accent: '#FF6B00',
   accentForeground: '#FFFFFF',
-  darkGreen: '#075E3A',
-  secondary: '#1A2E23',
-  secondaryForeground: '#A3E3B5',
-  muted: '#233328',
-  mutedForeground: '#8E9C93',
-  border: '#233328',
-  online: '#108910',
-  offline: '#6B7280',
-  success: '#108910',
-  warning: '#F59E0B',
-  destructive: '#DC2626',
+  destructive: '#7F1D1D',
   destructiveForeground: '#FFFFFF',
-  creamDeep: '#1E2C22',
-  pickupMarker: '#075E3A',
-  dropMarker: '#108910',
+  border: '#252D3D',
+  success: '#22C55E',
+  warning: '#F59E0B',
+  online: '#22C55E',
+  offline: '#999999',
 };
 
+// Use light theme by default, matches the web app's :root
 export const theme = Colors;

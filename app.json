@@ -1,24 +1,22 @@
 {
   "expo": {
-    "name": "NearCart Rider",
+    "name": "Dabba Nation Delivery",
     "slug": "nearcart-rider",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "light",
-    "scheme": "nearcartrider",
     "ios": {
       "supportsTablet": false,
-      "bundleIdentifier": "com.nearcart.rider",
+      "bundleIdentifier": "com.harsh02032002.dabbanationdelivery",
       "infoPlist": {
-        "NSLocationWhenInUseUsageDescription": "NearCart needs your location to assign nearby store orders and display live delivery navigation.",
-        "NSLocationAlwaysAndWhenInUseUsageDescription": "NearCart tracks your location while online to calculate distance payouts and update customers during live deliveries."
+        "NSLocationWhenInUseUsageDescription": "We need your location to assign nearby delivery orders."
       }
     },
     "android": {
       "adaptiveIcon": {
         "foregroundImage": "./assets/icon.png",
-        "backgroundColor": "#003D29"
+        "backgroundColor": "#FFFFFF"
       },
       "permissions": [
         "android.permission.ACCESS_FINE_LOCATION",
@@ -26,12 +24,13 @@
         "android.permission.POST_NOTIFICATIONS",
         "android.permission.VIBRATE"
       ],
-      "versionCode": 3,
-      "package": "com.nearcart.rider",
+      "package": "com.dabbanation.riders",
       "googleServicesFile": "./google-services.json",
       "blockedPermissions": [
         "android.permission.RECORD_AUDIO",
-        "android.permission.SYSTEM_ALERT_WINDOW"
+        "android.permission.SYSTEM_ALERT_WINDOW",
+        "android.permission.WRITE_EXTERNAL_STORAGE",
+        "android.permission.CAMERA"
       ],
       "allowBackup": false
     },
@@ -42,7 +41,7 @@
     "splash": {
       "image": "./assets/icon.png",
       "resizeMode": "contain",
-      "backgroundColor": "#F7F5F0"
+      "backgroundColor": "#FDFCF7"
     },
     "plugins": [
       "expo-location",
@@ -51,15 +50,17 @@
       [
         "expo-image-picker",
         {
-          "photosPermission": "Allow NearCart Rider to access your gallery to upload KYC identification documents.",
-          "cameraPermission": "Allow NearCart Rider to take photos of documents and delivery proof."
+          "photosPermission": "Allow Dabba Nation Delivery to use your photos to upload KYC documents.",
+          "cameraPermission": false,
+          "microphonePermission": false
         }
       ]
     ],
     "extra": {
       "eas": {
-        "projectId": ""
+        "projectId": "a32e4b09-5ef5-4334-8349-a9f9af5a85cd"
       }
-    }
+    },
+    "owner": "dhruvparmar2003"
   }
 }
