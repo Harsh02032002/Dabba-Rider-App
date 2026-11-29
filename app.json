@@ -24,7 +24,7 @@
         "android.permission.POST_NOTIFICATIONS",
         "android.permission.VIBRATE"
       ],
-      "versionCode": 20,
+      "versionCode": 21,
       "package": "com.dabbanation.riders",
       "googleServicesFile": "./google-services.json",
       "blockedPermissions": [
